@@ -8,8 +8,9 @@ const admin = require('firebase-admin');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 
 const app = admin.initializeApp();
-// Apps use the NAMED Firestore database (see src/services/firebase.ts), not (default).
-const FIRESTORE_DB_ID = 'ai-studio-livolivesocialpl-6d6ec562-59c2-46a9-a271-dd877d99da4e';
+// Repointed to the dedicated "Levo" project (levo-59ab8): apps and functions
+// use its (default) Firestore database (see src/services/firebase.ts).
+const FIRESTORE_DB_ID = '(default)';
 const db = getFirestore(app, FIRESTORE_DB_ID);
 
 const OWNER_EMAILS = ['livo.admin@gmail.com', 'eslamfifty11@gmail.com', 'eslamfifty40@gmail.com'];

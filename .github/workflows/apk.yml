@@ -18,14 +18,14 @@ jobs:
             appid: com.livo.app
             icon: livo.icon.png
             mode: customer
-            outfile: ليفو-v1.1.apk
+            outfile: ليفو-v1.2.apk
           - name: admin
             appname: ليفو أدمن
             label: ليفو أدمن
             appid: com.livo.admin
             icon: livoadmin.icon.png
             mode: admin
-            outfile: ليفو أدمن-v1.1.apk
+            outfile: ليفو أدمن-v1.2.apk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -115,11 +115,12 @@ jobs:
           GS=$(ls google-services/*${{ matrix.name }}*.json 2>/dev/null | head -1); [ -n "$GS" ] || GS=$(ls google-services/*.json | head -1); echo "google-services: $GS"
           # Only copy google-services.json when it actually registers this variant's package;
           # otherwise the google-services Gradle plugin hard-fails (No matching client found).
-          # Capacitor skips the plugin gracefully when the file is absent. The client package
-          # com.livo.app awaits the new "Levo" project google-services.json (pending parent input).
+          # Capacitor skips the plugin gracefully when the file is absent. Both variants now
+          # carry the dedicated "Levo" project (levo-59ab8) google-services files, which
+          # register com.livo.app and com.livo.admin.
           if grep -q '"package_name": "${{ matrix.appid }}"' "$GS"; then cp "$GS" android/app/google-services.json; echo "google-services copied for ${{ matrix.appid }}"; else echo "WARNING: $GS has no client for ${{ matrix.appid }} - building without it (plugin skipped)"; fi
-          # --- Fleet in-app updater injection (version 1.1 / versionCode 2) ---
-          sed -i 's/versionCode 1$/versionCode 2/; s/versionName "1.0"/versionName "1.1"/' android/app/build.gradle
+          # --- Fleet in-app updater injection (version 1.2 / versionCode 3) ---
+          sed -i 's/versionCode 1$/versionCode 3/; s/versionName "1.0"/versionName "1.2"/' android/app/build.gradle
           grep -E 'versionCode|versionName' android/app/build.gradle
           PKG_PATH=$(echo "${{ matrix.appid }}" | tr '.' '/')
           mkdir -p "android/app/src/main/java/$PKG_PATH"
@@ -216,8 +217,8 @@ jobs:
         run: |
           export LC_ALL=C.UTF-8
           ls -lh
-          gh release view livo-v1.1 --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create livo-v1.1 --repo "${{ github.repository }}" --title "ليفو v1.1" --notes "تطبيق ليفو (العميل) v1.1"
-          gh release upload livo-v1.1 "ليفو-v1.1.apk" --repo "${{ github.repository }}" --clobber
-          gh release view livo-admin-v1.1 --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create livo-admin-v1.1 --repo "${{ github.repository }}" --title "ليفو أدمن v1.1" --notes "تطبيق ليفو أدمن (الإدارة) v1.1"
-          gh release upload livo-admin-v1.1 "ليفو أدمن-v1.1.apk" --repo "${{ github.repository }}" --clobber
-          echo "### LIVO v1.1 APKs Ready" >> "$GITHUB_STEP_SUMMARY"
+          gh release view livo-v1.2 --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create livo-v1.2 --repo "${{ github.repository }}" --title "ليفو v1.2" --notes "تطبيق ليفو (العميل) v1.2 — نقل الإعدادات إلى مشروع Levo المخصص (levo-59ab8)"
+          gh release upload livo-v1.2 "ليفو-v1.2.apk" --repo "${{ github.repository }}" --clobber
+          gh release view livo-admin-v1.2 --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create livo-admin-v1.2 --repo "${{ github.repository }}" --title "ليفو أدمن v1.2" --notes "تطبيق ليفو أدمن (الإدارة) v1.2 — نقل الإعدادات إلى مشروع Levo المخصص (levo-59ab8)"
+          gh release upload livo-admin-v1.2 "ليفو أدمن-v1.2.apk" --repo "${{ github.repository }}" --clobber
+          echo "### LIVO v1.2 APKs Ready" >> "$GITHUB_STEP_SUMMARY"

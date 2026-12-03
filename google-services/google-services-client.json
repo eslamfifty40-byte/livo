@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "784912718569",
+    "project_id": "levo-59ab8",
+    "storage_bucket": "levo-59ab8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:784912718569:android:560884fb2f3d398d68ae78",
+        "android_client_info": {
+          "package_name": "com.livo.admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtMI6LcHFzs9wnZ83NZjxNXpx5wQ90rCI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:784912718569:android:314e6ca2b02fe0a068ae78",
+        "android_client_info": {
+          "package_name": "com.livo.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtMI6LcHFzs9wnZ83NZjxNXpx5wQ90rCI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
