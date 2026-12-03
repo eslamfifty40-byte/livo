@@ -1,5 +1,5 @@
 const config = {
-  appId: 'com.livo.client',
+  appId: 'com.livo.app',
   appName: 'ليفو',
   webDir: 'dist',
   bundledWebRuntime: false,

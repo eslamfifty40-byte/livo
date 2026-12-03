@@ -15,7 +15,7 @@ jobs:
           - name: client
             appname: ليفو
             label: ليفو
-            appid: com.livo.client
+            appid: com.livo.app
             icon: livo.icon.png
             mode: customer
             outfile: ليفو-v1.1.apk
