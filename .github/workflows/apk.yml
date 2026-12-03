@@ -18,14 +18,14 @@ jobs:
             appid: com.livo.app
             icon: livo.icon.png
             mode: customer
-            outfile: ليفو-v1.2.apk
+            outfile: ليفو-v1.3.apk
           - name: admin
             appname: ليفو أدمن
             label: ليفو أدمن
             appid: com.livo.admin
             icon: livoadmin.icon.png
             mode: admin
-            outfile: ليفو أدمن-v1.2.apk
+            outfile: ليفو أدمن-v1.3.apk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -119,8 +119,8 @@ jobs:
           # carry the dedicated "Levo" project (levo-59ab8) google-services files, which
           # register com.livo.app and com.livo.admin.
           if grep -q '"package_name": "${{ matrix.appid }}"' "$GS"; then cp "$GS" android/app/google-services.json; echo "google-services copied for ${{ matrix.appid }}"; else echo "WARNING: $GS has no client for ${{ matrix.appid }} - building without it (plugin skipped)"; fi
-          # --- Fleet in-app updater injection (version 1.2 / versionCode 3) ---
-          sed -i 's/versionCode 1$/versionCode 3/; s/versionName "1.0"/versionName "1.2"/' android/app/build.gradle
+          # --- Fleet in-app updater injection (version 1.3 / versionCode 4) ---
+          sed -i 's/versionCode 1$/versionCode 4/; s/versionName "1.0"/versionName "1.3"/' android/app/build.gradle
           grep -E 'versionCode|versionName' android/app/build.gradle
           PKG_PATH=$(echo "${{ matrix.appid }}" | tr '.' '/')
           mkdir -p "android/app/src/main/java/$PKG_PATH"
@@ -217,8 +217,8 @@ jobs:
         run: |
           export LC_ALL=C.UTF-8
           ls -lh
-          gh release view livo-v1.2 --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create livo-v1.2 --repo "${{ github.repository }}" --title "ليفو v1.2" --notes "تطبيق ليفو (العميل) v1.2 — نقل الإعدادات إلى مشروع Levo المخصص (levo-59ab8)"
-          gh release upload livo-v1.2 "ليفو-v1.2.apk" --repo "${{ github.repository }}" --clobber
-          gh release view livo-admin-v1.2 --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create livo-admin-v1.2 --repo "${{ github.repository }}" --title "ليفو أدمن v1.2" --notes "تطبيق ليفو أدمن (الإدارة) v1.2 — نقل الإعدادات إلى مشروع Levo المخصص (levo-59ab8)"
-          gh release upload livo-admin-v1.2 "ليفو أدمن-v1.2.apk" --repo "${{ github.repository }}" --clobber
-          echo "### LIVO v1.2 APKs Ready" >> "$GITHUB_STEP_SUMMARY"
+          gh release view livo-v1.3 --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create livo-v1.3 --repo "${{ github.repository }}" --title "ليفو v1.3" --notes "تطبيق ليفو (العميل) v1.3 — إصلاح وصول الشحن من الإدارة للمحفظة فوراً، وقبول الأرقام العربية والإنجليزية في كل خانات المبالغ والأكواد، وإصلاح لصق الأكواد والأرقام دون مسحها"
+          gh release upload livo-v1.3 "ليفو-v1.3.apk" --repo "${{ github.repository }}" --clobber
+          gh release view livo-admin-v1.3 --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create livo-admin-v1.3 --repo "${{ github.repository }}" --title "ليفو أدمن v1.3" --notes "تطبيق ليفو أدمن (الإدارة) v1.3 — الشحن اليدوي واعتماد طلبات الشحن لا ينجحان إلا بعد تأكيد الحفظ الفعلي في قاعدة البيانات (لا نجاح وهمي)، وقبول الأرقام العربية في كمية الشحن وكل المبالغ، وإصلاح اللصق في خانات الأكواد والمعرّفات"
+          gh release upload livo-admin-v1.3 "ليفو أدمن-v1.3.apk" --repo "${{ github.repository }}" --clobber
+          echo "### LIVO v1.3 APKs Ready" >> "$GITHUB_STEP_SUMMARY"

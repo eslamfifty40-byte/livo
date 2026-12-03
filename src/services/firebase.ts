@@ -634,6 +634,33 @@ export class FirebaseService {
   }
 
   /**
+   * Verify, straight from the server (bypassing the local cache), that a user's
+   * coin balance in Firestore equals the expected value. Used to confirm that a
+   * financial write (admin recharge / adjustment) actually landed before the
+   * caller is allowed to report success.
+   *  - 'ok'       : server copy matches the expected balance
+   *  - 'mismatch' : server copy exists but holds a different balance
+   *  - 'unknown'  : the read-back itself failed (offline / permission), so the
+   *                 caller must rely on the write result alone
+   */
+  public async verifyUserCoins(
+    uid: string,
+    expectedCoins: number
+  ): Promise<'ok' | 'mismatch' | 'unknown'> {
+    const cleanUid = (uid || '').trim();
+    if (!cleanUid) return 'unknown';
+    try {
+      const snap = await getDocFromServer(doc(db, COLLECTIONS.USERS, cleanUid));
+      if (!snap.exists()) return 'mismatch';
+      const serverCoins = (snap.data() as UserProfile).coins;
+      return serverCoins === expectedCoins ? 'ok' : 'mismatch';
+    } catch (e) {
+      console.warn('verifyUserCoins error:', e);
+      return 'unknown';
+    }
+  }
+
+  /**
    * Lookup user directly from Firestore by Firebase Auth UID or verified email
    */
   public async findUserByAuthUidOrEmail(authUid: string, email?: string | null): Promise<UserProfile | null> {

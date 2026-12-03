@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, ArrowDownCircle, AlertCircle, CheckCircle2, DollarSign } from 'lucide-react';
 import { UserProfile } from '../../types';
 import { livoStore } from '../../services/livoStore';
+import { digitsOnly } from '../../utils/digits';
 
 interface WithdrawalModalProps {
   user: UserProfile;
@@ -120,9 +121,10 @@ export const WithdrawalModal: React.FC<WithdrawalModalProps> = ({ user, isOpen, 
                 كمية الكوينز المراد سحبها:
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
                 value={coinsAmount}
-                onChange={(e) => setCoinsAmount(e.target.value)}
+                onChange={(e) => setCoinsAmount(digitsOnly(e.target.value))}
                 placeholder="الحد الأدنى 1000 كوينز"
                 className="w-full bg-[#120824] border border-purple-800/60 rounded-xl px-3 py-2 text-xs font-digits text-white placeholder-purple-400/50 outline-none focus:border-amber-400"
               />

@@ -51,6 +51,7 @@ import {
   normalizeGiftCategory
 } from '../data/initialData';
 import { firebaseService } from './firebase';
+import { normalizeDigits } from '../utils/digits';
 import { User as FirebaseUser } from 'firebase/auth';
 import { Unsubscribe } from 'firebase/firestore';
 
@@ -736,7 +737,7 @@ class LivoStore {
   }
 
   public searchUsersByQuery(queryText: string, options?: { excludeOwners?: boolean }): UserProfile[] {
-    const clean = queryText.trim().toLowerCase();
+    const clean = normalizeDigits(queryText).trim().toLowerCase();
     const list = options?.excludeOwners ? this.getCustomerUsers() : this.getGenuineUsers();
     if (!clean) return list;
     return list.filter(
@@ -757,7 +758,7 @@ class LivoStore {
     queryText: string,
     options?: { excludeOwners?: boolean }
   ): Promise<UserProfile[]> {
-    const clean = queryText.trim();
+    const clean = normalizeDigits(queryText).trim();
     const localMatches = this.searchUsersByQuery(clean, options);
     if (localMatches.length > 0 || !clean) {
       return localMatches;
@@ -1447,7 +1448,51 @@ class LivoStore {
    * - Updates status to 'approved'
    * - Real-time sync with Firebase
    */
-  public approveRechargeRequest(requestId: string, adminEmail: string = 'livo.admin@gmail.com'): { success: boolean; message: string } {
+  /**
+   * Persist a financial balance change and PROVE it landed in Firestore.
+   *
+   * Root-cause guard for the "admin recharge never reaches the client" defect:
+   * the profile save used to be fire-and-forget — saveUserProfile swallowed
+   * every error (returned false, console.error only) while callers reported
+   * success from local state alone. If the write was rejected server-side
+   * (e.g. security rules), the admin saw a success toast, the admin app kept
+   * showing the new balance from its own local cache, and the client never
+   * changed. This helper awaits the write, reads the server copy back, and
+   * retries once with a targeted field patch before declaring failure.
+   */
+  private async persistFinancialUserUpdate(uid: string): Promise<boolean> {
+    const user = this.getUserByUid(uid);
+    if (!user) return false;
+
+    const saved = await firebaseService.saveUserProfile(user);
+    if (saved) {
+      const check = await firebaseService.verifyUserCoins(uid, user.coins);
+      if (check !== 'mismatch') return true; // 'ok' — or read-back unavailable but write accepted
+      // Server holds a different balance: fall through to the targeted patch retry.
+    }
+
+    const patched = await firebaseService.patchUserFields(uid, {
+      coins: user.coins,
+      eligibleRechargedCoins: user.eligibleRechargedCoins
+    });
+    if (!patched) return false;
+    const recheck = await firebaseService.verifyUserCoins(uid, user.coins);
+    return recheck !== 'mismatch';
+  }
+
+  /** Roll a user's locally-merged balance back after a failed server persist. */
+  private rollbackLocalBalance(uid: string, coins: number, eligibleRechargedCoins: number): void {
+    const index = this.users.findIndex(u => u.uid === uid);
+    if (index === -1) return;
+    this.users[index] = { ...this.users[index], coins, eligibleRechargedCoins };
+    this.persistUsersCache();
+    if (this.currentUid === uid) {
+      this.saveAccountToDevice(this.users[index]);
+    }
+    this.notify();
+  }
+
+  public async approveRechargeRequest(requestId: string, adminEmail: string = 'livo.admin@gmail.com'): Promise<{ success: boolean; message: string }> {
     const reqIndex = this.rechargeRequests.findIndex(r => r.id === requestId);
     if (reqIndex === -1) return { success: false, message: 'الطلب غير موجود' };
 
@@ -1474,6 +1519,18 @@ class LivoStore {
 
     // 2. Automatically check and promote level (0-50) and award diamonds
     this.checkAndPromoteUserLevel(user.uid);
+
+    // 2b. Prove the credit actually landed in Firestore before approving anything.
+    // If the server write did not land, roll the local balance back and leave the
+    // request pending — never report a recharge the client will never see.
+    const persisted = await this.persistFinancialUserUpdate(user.uid);
+    if (!persisted) {
+      this.rollbackLocalBalance(user.uid, balanceBefore, eligibleBefore);
+      return {
+        success: false,
+        message: 'تعذر حفظ الشحن في قاعدة البيانات — لم يصل الرصيد للمستخدم ولم يتم اعتماد الطلب. تحقق من الاتصال وصلاحيات قاعدة البيانات ثم أعد المحاولة'
+      };
+    }
 
     // 3. Update request
     const updatedReq: RechargeRequest = {
@@ -1541,13 +1598,13 @@ class LivoStore {
   }
 
   // --- MANUAL COINS MANAGEMENT (ADMIN ONLY) ---
-  public adjustUserCoins(
+  public async adjustUserCoins(
     targetUid: string,
     action: 'add' | 'deduct' | 'set',
     amount: number,
     reason: string,
     performedBy: string = 'livo.admin@gmail.com'
-  ): { success: boolean; message: string; balanceBefore?: number; balanceAfter?: number } {
+  ): Promise<{ success: boolean; message: string; balanceBefore?: number; balanceAfter?: number }> {
     if (!reason.trim()) {
       return { success: false, message: 'يجب إدخال سبب العملية الإدارية' };
     }
@@ -1561,6 +1618,7 @@ class LivoStore {
     }
 
     const balanceBefore = user.coins;
+    const eligibleBefore = user.eligibleRechargedCoins || 0;
     let balanceAfter = balanceBefore;
     let coinsChange = 0;
 
@@ -1588,6 +1646,21 @@ class LivoStore {
 
     if (action === 'add') {
       this.checkAndPromoteUserLevel(targetUid);
+    }
+
+    // Prove the new balance actually landed in Firestore before reporting
+    // success or writing the audit trail. Previously the save was
+    // fire-and-forget and its failure was invisible: the admin saw a success
+    // toast and the new balance locally, while the client never received it.
+    const persisted = await this.persistFinancialUserUpdate(targetUid);
+    if (!persisted) {
+      this.rollbackLocalBalance(targetUid, balanceBefore, eligibleBefore);
+      return {
+        success: false,
+        message: 'تعذر حفظ تعديل الرصيد في قاعدة البيانات — لم يصل الرصيد للمستخدم. تحقق من الاتصال وصلاحيات قاعدة البيانات ثم أعد المحاولة',
+        balanceBefore,
+        balanceAfter: balanceBefore
+      };
     }
 
     this.logCoinAudit({
@@ -4248,8 +4321,8 @@ class LivoStore {
    * 6. Appends audit log
    */
   public redeemRechargeCode(codeStr: string, userUid: string): { success: boolean; message: string; coinsAwarded?: number } {
-    const cleanCode = codeStr.trim().toUpperCase();
-    const codeObj = this.rechargeCodes.find(c => c.code.toUpperCase() === cleanCode);
+    const cleanCode = normalizeDigits(codeStr).trim().toUpperCase();
+    const codeObj = this.rechargeCodes.find(c => normalizeDigits(c.code).toUpperCase() === cleanCode);
 
     if (!codeObj) {
       return { success: false, message: 'كود الشحن المدخل غير صالح أو غير موجود' };

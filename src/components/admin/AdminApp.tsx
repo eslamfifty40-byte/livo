@@ -76,6 +76,7 @@ import {
 } from '../../types';
 import { livoStore } from '../../services/livoStore';
 import { firebaseService } from '../../services/firebase';
+import { digitsOnly } from '../../utils/digits';
 import { LivoAdminAppIcon } from '../../assets/appIcons';
 import { AvatarWithFrame } from '../common/AvatarWithFrame';
 import { LivoVerifiedBadge, VERIFIED_BADGE_COLORS, VerifiedBadgeColor, VerifiedBadgeShape } from '../common/LivoVerifiedBadge';
@@ -676,8 +677,8 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onLogoutAdmin }) => {
     }
   }, [isAdminLoggedIn, activeSection, actorEmail, supervisors.length]);
 
-  const handleApproveRecharge = (reqId: string) => {
-    const res = livoStore.approveRechargeRequest(reqId, actorEmail);
+  const handleApproveRecharge = async (reqId: string) => {
+    const res = await livoStore.approveRechargeRequest(reqId, actorEmail);
     showToast(res.message);
   };
 
@@ -690,7 +691,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onLogoutAdmin }) => {
   };
 
   // Manual Coins Execution
-  const handleExecuteCoinAdjustment = () => {
+  const handleExecuteCoinAdjustment = async () => {
     if (!selectedUserForCoins) return;
     const parsedAmount = parseInt(coinAmountInput, 10);
     if (isNaN(parsedAmount) || parsedAmount < 0) {
@@ -698,7 +699,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onLogoutAdmin }) => {
       return;
     }
 
-    const res = livoStore.adjustUserCoins(
+    const res = await livoStore.adjustUserCoins(
       selectedUserForCoins.uid,
       coinActionType,
       parsedAmount,
@@ -714,6 +715,8 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onLogoutAdmin }) => {
       if (updated) setSelectedUserForCoins(updated);
       setCoinAmountInput('');
       setCoinReasonInput('');
+      showToast(res.message);
+    } else {
       showToast(res.message);
     }
   };
@@ -2587,14 +2590,14 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onLogoutAdmin }) => {
 
                   <div>
                     <label className="block text-xs font-bold text-gray-700 mb-1">
-                      الكمية (أرقام إنجليزية فقط):
+                      الكمية (أرقام عربية أو إنجليزية — الكتابة واللصق يعملان):
                     </label>
                     <input
                       type="text"
                       inputMode="numeric"
-                      pattern="[0-9]*"
+                      pattern="[0-9٠-٩۰-۹]*"
                       value={coinAmountInput}
-                      onChange={(e) => setCoinAmountInput(e.target.value.replace(/[^0-9]/g, ''))}
+                      onChange={(e) => setCoinAmountInput(digitsOnly(e.target.value))}
                       placeholder="أدخل عدد الكوينز (مثال: 5000)"
                       className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-digits text-gray-900 placeholder-gray-400 outline-none focus:border-amber-500"
                     />
@@ -4881,7 +4884,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onLogoutAdmin }) => {
                           min={1}
                           max={365}
                           value={banDays}
-                          onChange={(e) => setBanDays(e.target.value)}
+                          onChange={(e) => setBanDays(digitsOnly(e.target.value))}
                           className="w-full bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 text-xs font-digits text-gray-900"
                         />
                       </div>
@@ -5777,7 +5780,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onLogoutAdmin }) => {
                 <input
                   type="number"
                   value={newCodeCoinsInput}
-                  onChange={(e) => setNewCodeCoinsInput(e.target.value)}
+                  onChange={(e) => setNewCodeCoinsInput(digitsOnly(e.target.value))}
                   placeholder="مثال: 500 أو 1000 أو 5000"
                   className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs text-gray-900 font-digits outline-none focus:border-amber-500"
                   required
@@ -5789,7 +5792,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onLogoutAdmin }) => {
                 <input
                   type="number"
                   value={newCodeMaxUsesInput}
-                  onChange={(e) => setNewCodeMaxUsesInput(e.target.value)}
+                  onChange={(e) => setNewCodeMaxUsesInput(digitsOnly(e.target.value))}
                   placeholder="100"
                   className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs text-gray-900 font-digits outline-none focus:border-amber-500"
                   required
@@ -5929,7 +5932,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onLogoutAdmin }) => {
                 <input
                   type="number"
                   value={newGiftPrice}
-                  onChange={(e) => setNewGiftPrice(e.target.value)}
+                  onChange={(e) => setNewGiftPrice(digitsOnly(e.target.value))}
                   placeholder="مثال: 500"
                   className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs text-gray-900 font-digits outline-none focus:border-amber-500"
                   required
@@ -6037,7 +6040,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onLogoutAdmin }) => {
                   type="number"
                   min={1}
                   value={pkgCoinsInput}
-                  onChange={(e) => setPkgCoinsInput(e.target.value)}
+                  onChange={(e) => setPkgCoinsInput(digitsOnly(e.target.value))}
                   placeholder="مثال: 1000"
                   className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs text-gray-900 font-digits outline-none focus:border-amber-500"
                   required
@@ -6051,7 +6054,7 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onLogoutAdmin }) => {
                   min={1}
                   step="any"
                   value={pkgPriceInput}
-                  onChange={(e) => setPkgPriceInput(e.target.value)}
+                  onChange={(e) => setPkgPriceInput(digitsOnly(e.target.value))}
                   placeholder="مثال: 350"
                   className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs text-gray-900 font-digits outline-none focus:border-amber-500"
                   required

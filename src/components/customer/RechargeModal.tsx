@@ -17,6 +17,7 @@ import { INITIAL_COIN_PACKAGES, INITIAL_PAYMENT_METHODS } from '../../data/initi
 import { CoinPackage, UserProfile, PaymentMethodConfig } from '../../types';
 import { livoStore } from '../../services/livoStore';
 import { compressImageForFirestore } from '../../utils/imageCompression';
+import { normalizeDigits } from '../../utils/digits';
 
 interface RechargeModalProps {
   user: UserProfile;
@@ -321,7 +322,7 @@ export const RechargeModal: React.FC<RechargeModalProps> = ({ user, isOpen, onCl
                 <input
                   type="text"
                   value={voucherCodeInput}
-                  onChange={(e) => setVoucherCodeInput(e.target.value.toUpperCase())}
+                  onChange={(e) => setVoucherCodeInput(normalizeDigits(e.target.value).toUpperCase())}
                   placeholder="مثال: LIVO-VIP-500 أو LIVO-GOLD-1000"
                   className="w-full bg-[#120824] border border-purple-800/60 rounded-xl px-4 py-3 text-center text-sm font-digits font-black tracking-widest text-amber-300 outline-none focus:border-amber-400"
                   required
@@ -424,7 +425,7 @@ export const RechargeModal: React.FC<RechargeModalProps> = ({ user, isOpen, onCl
                       <input
                         type="text"
                         value={editAccountNumber}
-                        onChange={(e) => setEditAccountNumber(e.target.value)}
+                        onChange={(e) => setEditAccountNumber(normalizeDigits(e.target.value))}
                         placeholder="رقم التحويل الجديد"
                         className="w-full bg-[#120824] border border-purple-700 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 font-digits font-bold outline-none"
                       />

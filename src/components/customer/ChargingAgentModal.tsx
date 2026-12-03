@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Send, Search, CheckCircle2, AlertCircle, History, Coins, ArrowRight, ShieldCheck, UserCheck } from 'lucide-react';
 import { UserProfile, AgentTransferRecord } from '../../types';
 import { livoStore } from '../../services/livoStore';
+import { digitsOnly } from '../../utils/digits';
 
 interface ChargingAgentModalProps {
   agent: UserProfile;
@@ -275,11 +276,10 @@ export const ChargingAgentModal: React.FC<ChargingAgentModalProps> = ({
                   </label>
                   <div className="relative">
                     <input
-                      type="number"
-                      min="1"
-                      max={agentBalance}
+                      type="text"
+                      inputMode="numeric"
                       value={coinsAmount}
-                      onChange={(e) => setCoinsAmount(e.target.value === '' ? '' : Number(e.target.value))}
+                      onChange={(e) => { const d = digitsOnly(e.target.value); setCoinsAmount(d === '' ? '' : Number(d)); }}
                       placeholder="أدخل عدد الكوينز"
                       className="w-full bg-white/5 border border-purple-500/30 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-purple-300/40 focus:outline-none focus:border-yellow-400 font-digits"
                     />

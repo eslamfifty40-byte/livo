@@ -256,15 +256,15 @@ export const AgencyModal: React.FC<AgencyModalProps> = ({ user, isOpen, onClose 
                     <input
                       type="text"
                       value={targetUid}
-                      onChange={(e) => setTargetUid(e.target.value)}
+                      onChange={(e) => setTargetUid(normalizeDigits(e.target.value))}
                       placeholder="UID المستلم..."
                       className="bg-black/40 border border-purple-800/60 rounded-xl px-3 py-2 text-xs text-white font-digits outline-none"
                     />
                     <input
-                      type="number"
-                      min={1}
+                      type="text"
+                      inputMode="numeric"
                       value={chargeCoins}
-                      onChange={(e) => setChargeCoins(e.target.value)}
+                      onChange={(e) => setChargeCoins(normalizeDigits(e.target.value).replace(/[^0-9]/g, ''))}
                       placeholder="عدد الكوينز..."
                       className="bg-black/40 border border-purple-800/60 rounded-xl px-3 py-2 text-xs text-white font-digits outline-none"
                     />

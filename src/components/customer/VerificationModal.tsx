@@ -5,6 +5,7 @@ import { UserProfile } from '../../types';
 import { livoStore } from '../../services/livoStore';
 import { LivoVerifiedBadge } from '../common/LivoVerifiedBadge';
 import { compressImageForFirestore } from '../../utils/imageCompression';
+import { digitsOnly } from '../../utils/digits';
 
 interface VerificationModalProps {
   user: UserProfile;
@@ -249,7 +250,7 @@ export const VerificationModal: React.FC<VerificationModalProps> = ({ user, isOp
                 <input
                   type="text"
                   value={payerPhone}
-                  onChange={(e) => setPayerPhone(e.target.value.replace(/[^0-9]/g, ''))}
+                  onChange={(e) => setPayerPhone(digitsOnly(e.target.value))}
                   placeholder="010XXXXXXXX"
                   className="w-full bg-[#120824] border border-purple-800/60 rounded-xl px-3 py-2 text-xs font-digits text-white placeholder-purple-400/50 outline-none"
                 />

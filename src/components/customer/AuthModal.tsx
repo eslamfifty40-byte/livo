@@ -7,6 +7,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { livoStore } from '../../services/livoStore';
+import { digitsOnly, normalizeDigits } from '../../utils/digits';
 import { firebaseService } from '../../services/firebase';
 import { UserProfile } from '../../types';
 
@@ -582,7 +583,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <input
                     type="tel"
                     value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    onChange={(e) => setPhoneNumber(normalizeDigits(e.target.value))}
                     placeholder="01012345678"
                     className="flex-1 bg-transparent outline-none font-digits text-xs py-1.5"
                     required
@@ -610,7 +611,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <input
                   type="text"
                   value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value)}
+                  onChange={(e) => setOtpCode(digitsOnly(e.target.value))}
                   placeholder="أدخل رمز التحقق (4 أرقام)"
                   className="w-full bg-gray-50 border border-gray-200 text-center font-digits font-black tracking-widest text-base py-2.5 rounded-xl outline-none"
                   required
