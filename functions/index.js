@@ -5,11 +5,14 @@
 
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 
-admin.initializeApp();
-const db = admin.firestore();
+const app = admin.initializeApp();
+// Apps use the NAMED Firestore database (see src/services/firebase.ts), not (default).
+const FIRESTORE_DB_ID = 'ai-studio-livolivesocialpl-6d6ec562-59c2-46a9-a271-dd877d99da4e';
+const db = getFirestore(app, FIRESTORE_DB_ID);
 
-const OWNER_EMAILS = ['livo.admin@gmail.com', 'eslamfifty11@gmail.com'];
+const OWNER_EMAILS = ['livo.admin@gmail.com', 'eslamfifty11@gmail.com', 'eslamfifty40@gmail.com'];
 
 function isOwnerCaller(context) {
   if (!context || !context.auth) return false;
@@ -80,7 +83,7 @@ exports.onUserCreate = functions.auth.user().onCreate(async (user) => {
     followingCount: 0,
     followersCount: 0,
     isBanned: false,
-    createdAt: admin.firestore.FieldValue.serverTimestamp()
+    createdAt: FieldValue.serverTimestamp()
   });
 
   console.log(`User created: ${user.uid} with unique UID: ${uniqueUid} and role: ${role}`);
@@ -134,7 +137,7 @@ exports.approveRechargeOrder = functions.https.onCall(async (data, context) => {
     transaction.update(requestRef, {
       status: 'approved',
       reviewedBy: actorEmail,
-      reviewedAt: admin.firestore.FieldValue.serverTimestamp(),
+      reviewedAt: FieldValue.serverTimestamp(),
       balanceBefore,
       balanceAfter
     });
@@ -149,7 +152,7 @@ exports.approveRechargeOrder = functions.https.onCall(async (data, context) => {
       balanceAfter,
       reason: `موافقة إدارية على طلب شحن رقم ${order.orderNumber || requestId}`,
       performedBy: actorEmail,
-      createdAt: admin.firestore.FieldValue.serverTimestamp()
+      createdAt: FieldValue.serverTimestamp()
     });
 
     return {
@@ -218,7 +221,7 @@ exports.manualCoinAdjustment = functions.https.onCall(async (data, context) => {
       balanceAfter,
       reason: String(reason).slice(0, 500),
       performedBy: actorEmail,
-      createdAt: admin.firestore.FieldValue.serverTimestamp()
+      createdAt: FieldValue.serverTimestamp()
     });
 
     return { success: true, balanceBefore, balanceAfter };
@@ -270,7 +273,7 @@ exports.redeemRechargeCode = functions.https.onCall(async (data, context) => {
 
     transaction.update(codeDoc.ref, {
       usedCount: nextUsedCount,
-      usedByUids: admin.firestore.FieldValue.arrayUnion(userData.uid),
+      usedByUids: FieldValue.arrayUnion(userData.uid),
       status: nextStatus,
       usedAt: new Date().toISOString()
     });
@@ -290,7 +293,7 @@ exports.redeemRechargeCode = functions.https.onCall(async (data, context) => {
       balanceAfter,
       reason: `شحن فوري عبر الكود ${rawCode}`,
       performedBy: userData.displayName || userData.uid,
-      createdAt: admin.firestore.FieldValue.serverTimestamp()
+      createdAt: FieldValue.serverTimestamp()
     });
 
     return { success: true, coinsAwarded: codeData.coins, balanceAfter };

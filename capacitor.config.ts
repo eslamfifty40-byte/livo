@@ -1,6 +1,6 @@
 const config = {
-  appId: 'com.livo.social',
-  appName: 'LIVO',
+  appId: 'com.livo.client',
+  appName: 'ليفو',
   webDir: 'dist',
   bundledWebRuntime: false,
   server: {
@@ -10,6 +10,12 @@ const config = {
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false
+  },
+  plugins: {
+    FirebaseAuthentication: {
+      skipNativeAuth: true,
+      providers: ["google.com"]
+    }
   }
 };
 

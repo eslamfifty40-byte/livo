@@ -54,7 +54,7 @@ import { firebaseService } from './firebase';
 import { User as FirebaseUser } from 'firebase/auth';
 import { Unsubscribe } from 'firebase/firestore';
 
-const OWNER_EMAILS = ['livo.admin@gmail.com', 'eslamfifty11@gmail.com'];
+const OWNER_EMAILS = ['livo.admin@gmail.com', 'eslamfifty11@gmail.com', 'eslamfifty40@gmail.com'];
 const LEGACY_DEMO_UIDS = new Set(['10245', '10246', '10247']);
 const MESSAGES_CACHE_KEY = 'livo_messages_cache_v2';
 const MESSAGE_REQUESTS_CACHE_KEY = 'livo_message_requests_cache_v2';
